@@ -9,19 +9,7 @@
         </f7-navbar>
 
         <f7-card class="goal-mobile-plan-card">
-            <f7-card-header class="goal-mobile-plan-card-header">
-                <span>My plan</span>
-                <f7-link href="/goals/plan">{{ hasPlan ? tt('Edit') : 'Write' }}</f7-link>
-            </f7-card-header>
-            <f7-card-content :padding="true">
-                <div class="goal-mobile-plan-markdown goal-mobile-plan-clamp" v-if="hasPlan">
-                    <!-- eslint-disable-next-line vue/no-v-html -- renderMarkdown escapes all user text before adding its own tags -->
-                    <div v-html="planHtml"></div>
-                </div>
-                <f7-link class="goal-mobile-plan-placeholder" href="/goals/plan" v-else>
-                    Why these goals, and how will you get there? Write your plan in plain words.
-                </f7-link>
-            </f7-card-content>
+            <goal-plan-editor ref="planEditor" @error="handleError"/>
         </f7-card>
 
         <template v-if="loading && !goalViews.length">
@@ -111,8 +99,9 @@
 
 <script setup lang="ts">
 import GoalProgressBar from './GoalProgressBar.vue';
+import GoalPlanEditor from '@/components/common/GoalPlanEditor.vue';
 
-import { ref, computed } from 'vue';
+import { ref, computed, useTemplateRef } from 'vue';
 import type { Router } from 'framework7/types';
 
 import { useI18n } from '@/locales/helpers.ts';
@@ -122,7 +111,6 @@ import { useGoalsStore } from '@/stores/goal.ts';
 
 import { GoalType, GOAL_MAX_COUNT } from '@/models/goal.ts';
 import { GoalStatus, parseGoalDate } from '@/lib/goal.ts';
-import { renderMarkdown } from '@/lib/markdown.ts';
 
 import {
     type GoalView,
@@ -234,12 +222,7 @@ function getFooterNoteClass(view: GoalView): string {
     return change > 0 ? 'goal-mobile-text-good' : 'goal-mobile-text-behind';
 }
 
-const hasPlan = computed<boolean>(() => !!goalsStore.goalPlan.trim());
-const planHtml = computed<string>(() => renderMarkdown(goalsStore.goalPlan));
-
-function loadPlan(force: boolean): void {
-    goalsStore.loadGoalPlan({ force: force }).catch(handleError);
-}
+const planEditor = useTemplateRef<InstanceType<typeof GoalPlanEditor>>('planEditor');
 
 function openGoal(view: GoalView): void {
     props.f7router.navigate(`/goals/detail?id=${view.goal.id}`);
@@ -253,7 +236,7 @@ function handleError(error: any): void {
 }
 
 function onRefresh(done: () => void): void {
-    loadPlan(true);
+    planEditor.value?.reload(true);
     reload(true).then(() => {
         loaded.value = true;
         done();
@@ -274,7 +257,6 @@ function onPageAfterIn(): void {
     routeBackOnError(props.f7router, loadingError);
 }
 
-loadPlan(false);
 reload(false).then(() => {
     loaded.value = true;
 }).catch(error => {
@@ -284,22 +266,12 @@ reload(false).then(() => {
 </script>
 
 <style>
-.goal-mobile-plan-card-header {
-    display: flex;
-    justify-content: space-between;
-    font-weight: 600;
+.goal-mobile-plan-card .goal-plan-content {
+    max-height: 50vh;
 }
 
-.goal-mobile-plan-clamp {
-    max-height: 240px;
-    overflow: hidden;
-    mask-image: linear-gradient(to bottom, #000 200px, transparent 240px);
-}
-
-.goal-mobile-plan-placeholder {
-    display: block;
-    color: var(--f7-text-color-secondary, rgba(0, 0, 0, 0.55));
-    white-space: normal;
+.goal-mobile-plan-card .goal-plan-tool-active {
+    color: var(--f7-theme-color);
 }
 
 .goal-mobile-summary {
