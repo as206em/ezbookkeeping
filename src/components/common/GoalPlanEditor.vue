@@ -1,5 +1,6 @@
 <template>
-    <div class="goal-plan-editor" :class="{ 'goal-plan-editor-loading': loading, 'goal-plan-editor-editing': showToolbar }">
+    <div class="goal-plan-editor" :class="{ 'goal-plan-editor-loading': loading, 'goal-plan-editor-editing': showToolbar }"
+         @focusin="focused = true" @focusout="onFocusOut">
         <div class="goal-plan-toolbar" role="toolbar" aria-label="Formatting" v-if="editor" v-show="showToolbar">
             <button type="button" class="goal-plan-tool"
                     :class="{ 'goal-plan-tool-active': tool.active?.() }"
@@ -88,6 +89,11 @@ const statusText = computed<string>(() => {
     return '';
 });
 
+// registered before useEditor so it runs while the editor still exists (useEditor destroys it in its own onBeforeUnmount)
+onBeforeUnmount(() => {
+    flushSave();
+});
+
 const editor = useEditor({
     editable: false,
     extensions: [
@@ -115,14 +121,20 @@ const editor = useEditor({
         length.value = [...instance.getMarkdown()].length;
         scheduleSave();
     },
-    onFocus: () => {
-        focused.value = true;
-    },
     onBlur: () => {
-        focused.value = false;
         flushSave();
     }
 });
+
+// keeps the toolbar while focus moves between the text and the toolbar buttons (e.g. with Tab)
+function onFocusOut(event: FocusEvent): void {
+    const wrapper = event.currentTarget as HTMLElement;
+    const next = event.relatedTarget as Node | null;
+
+    if (!next || !wrapper.contains(next)) {
+        focused.value = false;
+    }
+}
 
 function chain() {
     return editor.value!.chain().focus();
@@ -240,15 +252,25 @@ function setContent(content: string): void {
     editor.value?.commands.setContent(content, { contentType: 'markdown', emitUpdate: false });
 }
 
+// whether the editor holds text the server may not have yet, which a reload must never replace
+function hasLocalEdits(): boolean {
+    return status.value === 'pending' || status.value === 'saving' || status.value === 'error' || focused.value || !!editor.value?.isFocused;
+}
+
 function reload(force: boolean): void {
-    if (force && (status.value === 'pending' || status.value === 'saving' || editor.value?.isFocused)) {
-        // never replace what the user is typing
+    if (force && hasLocalEdits()) {
         return;
     }
 
     loading.value = !goalsStore.goalPlanLoaded;
+    const contentBeforeLoad = loading.value ? null : currentMarkdown();
 
     goalsStore.loadGoalPlan({ force: force }).then(content => {
+        if (contentBeforeLoad !== null && (hasLocalEdits() || currentMarkdown() !== contentBeforeLoad)) {
+            // the user started editing while the plan was loading
+            return;
+        }
+
         setContent(content);
         loading.value = false;
         editor.value?.setEditable(true, false);
@@ -264,10 +286,6 @@ watch(editor, instance => {
         loading.value = false;
         instance.setEditable(true, false);
     }
-});
-
-onBeforeUnmount(() => {
-    flushSave();
 });
 
 defineExpose({

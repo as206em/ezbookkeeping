@@ -640,6 +640,7 @@ export const useRootStore = defineStore('root', () => {
                     statisticsStore.updateTransactionStatisticsInvalidState(true);
                 }
 
+                goalsStore.resetGoals();
                 userCustomIconsStore.resetCustomIcons();
                 clearCustomIconCache();
 
