@@ -1,6 +1,6 @@
 <template>
-    <div class="goal-plan-editor" :class="{ 'goal-plan-editor-loading': loading }">
-        <div class="goal-plan-toolbar" role="toolbar" aria-label="Formatting" v-if="editor">
+    <div class="goal-plan-editor" :class="{ 'goal-plan-editor-loading': loading, 'goal-plan-editor-editing': showToolbar }">
+        <div class="goal-plan-toolbar" role="toolbar" aria-label="Formatting" v-if="editor" v-show="showToolbar">
             <button type="button" class="goal-plan-tool"
                     :class="{ 'goal-plan-tool-active': tool.active?.() }"
                     :title="tool.title" :aria-label="tool.title" :aria-pressed="tool.active ? !!tool.active() : undefined"
@@ -63,6 +63,7 @@ const emit = defineEmits<{
 const goalsStore = useGoalsStore();
 
 const loading = ref<boolean>(true);
+const focused = ref<boolean>(false);
 const status = ref<SaveStatus>('idle');
 const length = ref<number>(0);
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -71,6 +72,8 @@ let saveAgain = false;
 let lastSaved = '';
 
 const tooLong = computed<boolean>(() => length.value > GOAL_PLAN_MAX_LENGTH);
+// the toolbar only shows while editing, or when there is a save problem to see
+const showToolbar = computed<boolean>(() => focused.value || status.value === 'error' || tooLong.value);
 const statusText = computed<string>(() => {
     if (tooLong.value) {
         return `Too long: ${length.value} / ${GOAL_PLAN_MAX_LENGTH}`;
@@ -112,7 +115,11 @@ const editor = useEditor({
         length.value = [...instance.getMarkdown()].length;
         scheduleSave();
     },
+    onFocus: () => {
+        focused.value = true;
+    },
     onBlur: () => {
+        focused.value = false;
         flushSave();
     }
 });
