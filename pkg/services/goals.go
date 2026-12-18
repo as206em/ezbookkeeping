@@ -121,7 +121,7 @@ func (s *GoalService) CreateGoal(c core.Context, goal *models.Goal) error {
 	})
 }
 
-// ModifyGoal saves an existed goal to database, the type and start amount of the goal cannot be changed
+// ModifyGoal saves an existed goal to database, the type cannot be changed and the start amount only changes with the tracked account or asset mode
 func (s *GoalService) ModifyGoal(c core.Context, goal *models.Goal) error {
 	if goal.Uid <= 0 {
 		return errs.ErrUserIdInvalid
@@ -142,7 +142,6 @@ func (s *GoalService) ModifyGoal(c core.Context, goal *models.Goal) error {
 		}
 
 		goal.Type = oldGoal.Type
-		goal.StartAmount = oldGoal.StartAmount
 		goal.DisplayOrder = oldGoal.DisplayOrder
 		goal.CreatedUnixTime = oldGoal.CreatedUnixTime
 		goal.UpdatedUnixTime = time.Now().Unix()
@@ -153,13 +152,18 @@ func (s *GoalService) ModifyGoal(c core.Context, goal *models.Goal) error {
 			return err
 		}
 
+		// the start amount is the starting point of the pace line, it only follows the request when the goal now tracks something else
+		if goal.AccountId == oldGoal.AccountId && goal.AssetMode == oldGoal.AssetMode {
+			goal.StartAmount = oldGoal.StartAmount
+		}
+
 		err = s.validateGoalAccount(sess, goal)
 
 		if err != nil {
 			return err
 		}
 
-		updatedRows, err := sess.ID(goal.GoalId).Cols("name", "account_id", "asset_mode", "target_amount", "currency", "start_date", "target_date", "updated_unix_time").Where("uid=? AND deleted=?", goal.Uid, false).Update(goal)
+		updatedRows, err := sess.ID(goal.GoalId).Cols("name", "account_id", "asset_mode", "start_amount", "target_amount", "currency", "start_date", "target_date", "updated_unix_time").Where("uid=? AND deleted=?", goal.Uid, false).Update(goal)
 
 		if err != nil {
 			return err

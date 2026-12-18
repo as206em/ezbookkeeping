@@ -227,6 +227,33 @@ func TestModifyGoalKeepsTypeAndStartAmount(t *testing.T) {
 	assert.Equal(t, errs.ErrGoalNotFound, err)
 }
 
+func TestModifyGoalUpdatesStartAmountWhenAssetModeChanges(t *testing.T) {
+	c := initializeGoalServiceTest(t)
+
+	goal := newSavingGoal(1)
+	goal.Type = models.GOAL_TYPE_TOTAL_ASSETS
+	goal.StartAmount = 2500
+	require.NoError(t, Goals.CreateGoal(c, goal))
+
+	sameMode := *goal
+	sameMode.StartAmount = 999999
+	require.NoError(t, Goals.ModifyGoal(c, &sameMode))
+
+	saved, err := Goals.GetGoalByGoalId(c, 1, goal.GoalId)
+	require.NoError(t, err)
+	assert.Equal(t, int64(2500), saved.StartAmount)
+
+	netWorth := *goal
+	netWorth.AssetMode = models.GOAL_ASSET_MODE_NET_WORTH
+	netWorth.StartAmount = 1200
+	require.NoError(t, Goals.ModifyGoal(c, &netWorth))
+
+	saved, err = Goals.GetGoalByGoalId(c, 1, goal.GoalId)
+	require.NoError(t, err)
+	assert.Equal(t, models.GOAL_ASSET_MODE_NET_WORTH, saved.AssetMode)
+	assert.Equal(t, int64(1200), saved.StartAmount)
+}
+
 func TestDeleteGoals(t *testing.T) {
 	c := initializeGoalServiceTest(t)
 

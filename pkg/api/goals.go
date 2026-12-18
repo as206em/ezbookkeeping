@@ -117,6 +117,7 @@ func (a *GoalsApi) GoalModifyHandler(c *core.WebContext) (any, *errs.Error) {
 		AccountId:    goalModifyReq.AccountId,
 		AssetMode:    goalModifyReq.AssetMode,
 		TargetAmount: goalModifyReq.TargetAmount,
+		StartAmount:  goalModifyReq.StartAmount,
 		Currency:     goalModifyReq.Currency,
 		StartDate:    startDate,
 		TargetDate:   targetDate,

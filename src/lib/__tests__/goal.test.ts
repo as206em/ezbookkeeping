@@ -164,6 +164,7 @@ describe('Goal model', () => {
             accountId: 'cash',
             assetMode: GoalAssetMode.TotalAssets,
             targetAmount: 1000000,
+            startAmount: 500,
             currency: 'USD',
             startDate: '2026-01-01',
             targetDate: '2027-06-30'
@@ -312,6 +313,13 @@ describe('habits', () => {
         expect(averageMonthlyRate([])).toBeNull();
     });
 
+    test('ignores the months before there was any balance', () => {
+        // opening balances entered in the 4th month must not count as growth
+        expect(averageMonthlyRate(series([0, 0, 0, 50000, 51000, 52000, 99999]))).toBe(1000);
+        expect(averageMonthlyRate(series([0, 0, 50000, 99999]))).toBeNull();
+        expect(rateRange(series([0, 0, 50000, 50500, 51500, 99999]))).toEqual({ low: 625, high: 875 });
+    });
+
     test('averages monthly savings over full months only', () => {
         expect(averageMonthlySaving(series([100, 200, 300, 99999]))).toBe(200);
         expect(averageMonthlySaving(series([100, 200, 300, 400, 500, 600, 700, 800], false))).toBe(550);
@@ -320,9 +328,9 @@ describe('habits', () => {
 
     test('finds the 25th and 75th percentile of monthly changes', () => {
         // changes: 100, 300, 200, 400, 0
-        expect(rateRange(series([0, 100, 400, 600, 1000, 1000, 99999]))).toEqual({ low: 100, high: 300 });
-        expect(rateRange(series([0, 500, 99999]))).toEqual({ low: 500, high: 500 });
-        expect(rateRange(series([0, 99999]))).toBeNull();
+        expect(rateRange(series([50, 150, 450, 650, 1050, 1050, 99999]))).toEqual({ low: 100, high: 300 });
+        expect(rateRange(series([100, 600, 99999]))).toEqual({ low: 500, high: 500 });
+        expect(rateRange(series([100, 99999]))).toBeNull();
     });
 });
 
@@ -401,8 +409,9 @@ describe('computeGoalStatus', () => {
         expect(progress.remaining).toBe(655000);
         expect(progress.reached).toBe(false);
         expect(progress.hasDeadline).toBe(true);
-        expect(progress.monthlyRate).toBe(145000);
-        expect(progress.forecast?.date).toEqual(addMonthsToDate(TODAY, 655000 / 145000));
+        // the empty month before the first deposit is not part of the habit: (725000 - 120000) / 4
+        expect(progress.monthlyRate).toBe(151250);
+        expect(progress.forecast?.date).toEqual(addMonthsToDate(TODAY, 655000 / 151250));
         expect(progress.requiredPerMonth).toBeCloseTo(655000 / getMonthsBetween(TODAY, { year: 2027, month: 6, day: 30 }), -1);
         expect(progress.expectedNow).toBeGreaterThan(700000);
         expect(progress.expectedPercent).toBeCloseTo((progress.expectedNow as number) / 15000, 5);

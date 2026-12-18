@@ -329,8 +329,17 @@ function getCompleteValues(series: GoalMonthValue[]): number[] {
     return series.filter(item => item.complete).map(item => item.value);
 }
 
-function getMonthlyChanges(series: GoalMonthValue[]): number[] {
+// Full-month values for measuring a habit: months before there was any balance are dropped,
+// so the first balance (e.g. opening balances entered when starting to use the app) does not count as growth
+function getHabitValues(series: GoalMonthValue[]): number[] {
     const values = getCompleteValues(series);
+    const firstIndex = values.findIndex(value => value !== 0);
+
+    return firstIndex < 0 ? [] : values.slice(firstIndex);
+}
+
+function getMonthlyChanges(series: GoalMonthValue[]): number[] {
+    const values = getHabitValues(series);
     const changes: number[] = [];
 
     for (let i = 1; i < values.length; i++) {
@@ -352,7 +361,7 @@ function getPercentile(sortedValues: number[], percentile: number): number {
 
 // Average monthly change of a month-end value series over the last `months` full months, null when there are less than two full months
 export function averageMonthlyRate(series: GoalMonthValue[], months?: number): number | null {
-    const values = getCompleteValues(series).slice(-((months ?? GOAL_RATE_MONTHS) + 1));
+    const values = getHabitValues(series).slice(-((months ?? GOAL_RATE_MONTHS) + 1));
 
     if (values.length < 2) {
         return null;

@@ -46,6 +46,7 @@ export interface GoalModifyRequest {
     readonly accountId: string;
     readonly assetMode: GoalAssetMode;
     readonly targetAmount: number;
+    readonly startAmount: number; // only used by the server when the account or asset mode changes
     readonly currency: string;
     readonly startDate: string;
     readonly targetDate: string;
@@ -125,6 +126,7 @@ export class Goal implements GoalInfoResponse {
             accountId: this.type === GoalType.AccountBalance ? this.accountId : '0',
             assetMode: this.type === GoalType.TotalAssets ? this.assetMode : GoalAssetMode.TotalAssets,
             targetAmount: this.targetAmount,
+            startAmount: this.startAmount,
             currency: this.currency,
             startDate: this.startDate,
             targetDate: this.type === GoalType.MonthlySaving ? '' : this.targetDate

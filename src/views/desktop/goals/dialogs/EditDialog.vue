@@ -485,8 +485,8 @@ function save(): void {
     goal.startDate = draft.startDate;
     goal.targetDate = draft.targetDate;
 
-    if (!editGoal.value) {
-        // snapshot of the value when the goal is created, the start of the pace line
+    // snapshot of the value when the goal is created or starts tracking another account / asset mode, the start of the pace line
+    if (!editGoal.value || editGoal.value.accountId !== draft.accountId || editGoal.value.assetMode !== draft.assetMode) {
         goal.startAmount = type.value === GoalType.MonthlySaving ? 0 : currentValue.value;
     }
 

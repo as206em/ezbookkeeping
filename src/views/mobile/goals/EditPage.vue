@@ -354,7 +354,10 @@ function save(): void {
         goalToSave.currency = getAccountCurrency(goalToSave.accountId);
     }
 
-    if (!isEdit.value) {
+    const originalGoal = isEdit.value ? goalsStore.getGoal(editGoalId.value) : null;
+
+    // snapshot of the value when the goal is created or starts tracking another account / asset mode, the start of the pace line
+    if (!originalGoal || originalGoal.accountId !== goalToSave.accountId || originalGoal.assetMode !== goalToSave.assetMode) {
         goalToSave.startAmount = goalToSave.type === GoalType.MonthlySaving ? 0 : Math.round(getGoalCurrentValue(goalToSave));
     }
 

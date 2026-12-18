@@ -66,13 +66,14 @@ type GoalCreateRequest struct {
 	TargetDate   string        `json:"targetDate"`
 }
 
-// GoalModifyRequest represents all parameters of goal modification request (type and start amount cannot be changed)
+// GoalModifyRequest represents all parameters of goal modification request (type cannot be changed, start amount is only used when the account or asset mode changes)
 type GoalModifyRequest struct {
 	Id           int64         `json:"id,string" binding:"required,min=1"`
 	Name         string        `json:"name" binding:"required,notBlank,max=64"`
 	AccountId    int64         `json:"accountId,string" binding:"min=0"`
 	AssetMode    GoalAssetMode `json:"assetMode" binding:"min=0,max=1"`
 	TargetAmount int64         `json:"targetAmount"`
+	StartAmount  int64         `json:"startAmount"`
 	Currency     string        `json:"currency" binding:"required,len=3,validCurrency"`
 	StartDate    string        `json:"startDate" binding:"required"`
 	TargetDate   string        `json:"targetDate"`
