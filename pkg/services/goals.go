@@ -220,6 +220,79 @@ func (s *GoalService) DeleteAllGoals(c core.Context, uid int64) error {
 	})
 }
 
+// GetGoalPlan returns the goal plan of a user, an empty plan when the user has not written one
+func (s *GoalService) GetGoalPlan(c core.Context, uid int64) (*models.GoalPlan, error) {
+	if uid <= 0 {
+		return nil, errs.ErrUserIdInvalid
+	}
+
+	plan := &models.GoalPlan{}
+	has, err := s.UserDataDB(uid).NewSession(c).Where("uid=?", uid).Get(plan)
+
+	if err != nil {
+		return nil, err
+	} else if !has {
+		return &models.GoalPlan{Uid: uid}, nil
+	}
+
+	return plan, nil
+}
+
+// SaveGoalPlan creates or replaces the goal plan of a user
+func (s *GoalService) SaveGoalPlan(c core.Context, uid int64, content string) (*models.GoalPlan, error) {
+	if uid <= 0 {
+		return nil, errs.ErrUserIdInvalid
+	}
+
+	if !models.IsValidGoalPlanContent(content) {
+		return nil, errs.ErrGoalPlanTooLong
+	}
+
+	now := time.Now().Unix()
+	plan := &models.GoalPlan{
+		Uid:             uid,
+		Content:         content,
+		UpdatedUnixTime: now,
+	}
+
+	err := s.UserDataDB(uid).DoTransaction(c, func(sess *xorm.Session) error {
+		existed := &models.GoalPlan{}
+		has, err := sess.Where("uid=?", uid).Get(existed)
+
+		if err != nil {
+			return err
+		}
+
+		if has {
+			plan.CreatedUnixTime = existed.CreatedUnixTime
+			_, err = sess.Cols("content", "updated_unix_time").Where("uid=?", uid).Update(plan)
+			return err
+		}
+
+		plan.CreatedUnixTime = now
+		_, err = sess.Insert(plan)
+		return err
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	return plan, nil
+}
+
+// DeleteGoalPlan deletes the goal plan of a user
+func (s *GoalService) DeleteGoalPlan(c core.Context, uid int64) error {
+	if uid <= 0 {
+		return errs.ErrUserIdInvalid
+	}
+
+	return s.UserDataDB(uid).DoTransaction(c, func(sess *xorm.Session) error {
+		_, err := sess.Where("uid=?", uid).Delete(&models.GoalPlan{})
+		return err
+	})
+}
+
 // validateGoalAccount checks the account of an account balance goal belongs to the user and is not deleted,
 // and uses the account currency as the goal currency (parent accounts have no currency of their own)
 func (s *GoalService) validateGoalAccount(sess *xorm.Session, goal *models.Goal) error {

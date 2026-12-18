@@ -28,6 +28,8 @@ function toRejection(error: any, defaultMessage: string): unknown {
 export const useGoalsStore = defineStore('goals', () => {
     const allGoals = ref<Goal[]>([]);
     const goalListStateInvalid = ref<boolean>(true);
+    const goalPlan = ref<string>('');
+    const goalPlanLoaded = ref<boolean>(false);
 
     const allGoalsMap = computed<Record<string, Goal>>(() => {
         const ret: Record<string, Goal> = {};
@@ -54,6 +56,52 @@ export const useGoalsStore = defineStore('goals', () => {
     function resetGoals(): void {
         allGoals.value = [];
         goalListStateInvalid.value = true;
+        goalPlan.value = '';
+        goalPlanLoaded.value = false;
+    }
+
+    function loadGoalPlan({ force }: { force?: boolean }): Promise<string> {
+        if (!force && goalPlanLoaded.value) {
+            return Promise.resolve(goalPlan.value);
+        }
+
+        return new Promise((resolve, reject) => {
+            services.getGoalPlan().then(response => {
+                const data = response.data;
+
+                if (!data || !data.success || !data.result) {
+                    reject({ message: 'Unable to retrieve goal plan' });
+                    return;
+                }
+
+                goalPlan.value = data.result.content || '';
+                goalPlanLoaded.value = true;
+                resolve(goalPlan.value);
+            }).catch(error => {
+                logger.error('failed to load goal plan', error);
+                reject(toRejection(error, 'Unable to retrieve goal plan'));
+            });
+        });
+    }
+
+    function saveGoalPlan({ content }: { content: string }): Promise<string> {
+        return new Promise((resolve, reject) => {
+            services.saveGoalPlan({ content: content }).then(response => {
+                const data = response.data;
+
+                if (!data || !data.success || !data.result) {
+                    reject({ message: 'Unable to save goal plan' });
+                    return;
+                }
+
+                goalPlan.value = data.result.content || '';
+                goalPlanLoaded.value = true;
+                resolve(goalPlan.value);
+            }).catch(error => {
+                logger.error('failed to save goal plan', error);
+                reject(toRejection(error, 'Unable to save goal plan'));
+            });
+        });
     }
 
     function getGoal(goalId: string): Goal | null {
@@ -142,6 +190,8 @@ export const useGoalsStore = defineStore('goals', () => {
         // states
         allGoals,
         goalListStateInvalid,
+        goalPlan,
+        goalPlanLoaded,
         // computed states
         allGoalsMap,
         // functions
@@ -152,6 +202,8 @@ export const useGoalsStore = defineStore('goals', () => {
         saveGoal,
         addGoal,
         modifyGoal,
-        deleteGoal
+        deleteGoal,
+        loadGoalPlan,
+        saveGoalPlan
     };
 });

@@ -21,6 +21,8 @@
                            :disabled="loading || items.length >= GOAL_MAX_COUNT" @click="add">New goal</v-btn>
                 </div>
 
+                <goal-plan-card ref="planCard" @error="onError"/>
+
                 <div v-if="loading && !items.length">
                     <v-skeleton-loader type="card" class="mb-4" :key="idx" v-for="idx in 2"/>
                 </div>
@@ -171,6 +173,7 @@
 import SnackBar from '@/components/desktop/SnackBar.vue';
 import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
 import GoalCardMenu from '@/components/desktop/GoalCardMenu.vue';
+import GoalPlanCard from '@/components/desktop/GoalPlanCard.vue';
 import EditDialog from '@/views/desktop/goals/dialogs/EditDialog.vue';
 import ForecastDialog from '@/views/desktop/goals/dialogs/ForecastDialog.vue';
 
@@ -208,6 +211,7 @@ import {
 } from '@mdi/js';
 
 type SnackBarType = InstanceType<typeof SnackBar>;
+type GoalPlanCardType = InstanceType<typeof GoalPlanCard>;
 type ConfirmDialogType = InstanceType<typeof ConfirmDialog>;
 type EditDialogType = InstanceType<typeof EditDialog>;
 
@@ -235,6 +239,7 @@ const {
 const goalsStore = useGoalsStore();
 
 const snackbar = useTemplateRef<SnackBarType>('snackbar');
+const planCard = useTemplateRef<GoalPlanCardType>('planCard');
 const confirmDialog = useTemplateRef<ConfirmDialogType>('confirmDialog');
 const editDialog = useTemplateRef<EditDialogType>('editDialog');
 
@@ -362,6 +367,10 @@ function onError(error: any): void {
 }
 
 function reloadGoals(force: boolean): void {
+    if (force) {
+        planCard.value?.reload(true);
+    }
+
     reload(force).then(() => {
         if (force) {
             snackbar.value?.showMessage('Data has been updated');

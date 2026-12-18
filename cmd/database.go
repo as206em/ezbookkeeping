@@ -117,6 +117,14 @@ func updateAllDatabaseTablesStructure(c *core.CliContext) error {
 
 	log.BootInfof(c, "[database.updateAllDatabaseTablesStructure] goal table maintained successfully")
 
+	err = datastore.Container.UserDataStore.SyncStructs(new(models.GoalPlan))
+
+	if err != nil {
+		return err
+	}
+
+	log.BootInfof(c, "[database.updateAllDatabaseTablesStructure] goal plan table maintained successfully")
+
 	err = datastore.Container.UserDataStore.SyncStructs(new(models.TransactionCategoryMerchant))
 
 	if err != nil {

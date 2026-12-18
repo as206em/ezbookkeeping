@@ -2,6 +2,7 @@ package services
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -36,7 +37,7 @@ func initializeGoalServiceTest(t *testing.T) core.Context {
 	t.Cleanup(func() {
 		require.NoError(t, datastore.Container.UserStore.Choose(0).Close())
 	})
-	require.NoError(t, datastore.Container.UserDataStore.SyncStructs(new(models.Goal), new(models.Account)))
+	require.NoError(t, datastore.Container.UserDataStore.SyncStructs(new(models.Goal), new(models.GoalPlan), new(models.Account)))
 
 	return core.NewNullContext()
 }
@@ -303,4 +304,38 @@ func TestCreateGoalRejectsTooManyGoals(t *testing.T) {
 	goal := newSavingGoal(1)
 	require.NoError(t, Goals.CreateGoal(c, goal))
 	assert.Equal(t, int32(models.MaxGoalCountPerUser+1), goal.DisplayOrder)
+}
+
+func TestSaveAndGetGoalPlan(t *testing.T) {
+	c := initializeGoalServiceTest(t)
+
+	plan, err := Goals.GetGoalPlan(c, 1)
+	require.NoError(t, err)
+	assert.Equal(t, "", plan.Content)
+
+	_, err = Goals.SaveGoalPlan(c, 1, "# Plan\n- save 1k a month")
+	require.NoError(t, err)
+	_, err = Goals.SaveGoalPlan(c, 1, "# Plan v2")
+	require.NoError(t, err)
+	_, err = Goals.SaveGoalPlan(c, 2, "other user")
+	require.NoError(t, err)
+
+	plan, err = Goals.GetGoalPlan(c, 1)
+	require.NoError(t, err)
+	assert.Equal(t, "# Plan v2", plan.Content)
+	assert.Greater(t, plan.CreatedUnixTime, int64(0))
+
+	_, err = Goals.SaveGoalPlan(c, 1, strings.Repeat("é", models.GoalPlanMaxLength+1))
+	assert.Equal(t, errs.ErrGoalPlanTooLong, err)
+	_, err = Goals.SaveGoalPlan(c, 1, strings.Repeat("é", models.GoalPlanMaxLength))
+	require.NoError(t, err)
+
+	require.NoError(t, Goals.DeleteGoalPlan(c, 1))
+	plan, err = Goals.GetGoalPlan(c, 1)
+	require.NoError(t, err)
+	assert.Equal(t, "", plan.Content)
+
+	plan, err = Goals.GetGoalPlan(c, 2)
+	require.NoError(t, err)
+	assert.Equal(t, "other user", plan.Content)
 }

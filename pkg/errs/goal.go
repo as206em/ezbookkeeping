@@ -14,4 +14,5 @@ var (
 	ErrGoalAssetModeInvalid    = NewNormalError(NormalSubcategoryGoal, 7, http.StatusBadRequest, "goal asset mode is invalid")
 	ErrGoalStartAmountInvalid  = NewNormalError(NormalSubcategoryGoal, 8, http.StatusBadRequest, "goal start amount is invalid")
 	ErrGoalCurrencyInvalid     = NewNormalError(NormalSubcategoryGoal, 9, http.StatusBadRequest, "goal currency is invalid")
+	ErrGoalPlanTooLong         = NewNormalError(NormalSubcategoryGoal, 10, http.StatusBadRequest, "goal plan is too long")
 )

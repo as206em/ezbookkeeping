@@ -156,3 +156,39 @@ func (a *GoalsApi) GoalDeleteHandler(c *core.WebContext) (any, *errs.Error) {
 	log.Infof(c, "[goals.GoalDeleteHandler] user \"uid:%d\" has deleted goal \"id:%d\"", uid, goalDeleteReq.Id)
 	return true, nil
 }
+
+// GoalPlanGetHandler returns the goal plan of current user
+func (a *GoalsApi) GoalPlanGetHandler(c *core.WebContext) (any, *errs.Error) {
+	uid := c.GetCurrentUid()
+	plan, err := a.goals.GetGoalPlan(c, uid)
+
+	if err != nil {
+		log.Errorf(c, "[goals.GoalPlanGetHandler] failed to get goal plan for user \"uid:%d\", because %s", uid, err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
+	return plan.ToGoalPlanInfoResponse(), nil
+}
+
+// GoalPlanSaveHandler saves the goal plan of current user
+func (a *GoalsApi) GoalPlanSaveHandler(c *core.WebContext) (any, *errs.Error) {
+	var planSaveReq models.GoalPlanSaveRequest
+	err := c.ShouldBindJSON(&planSaveReq)
+
+	if err != nil {
+		log.Warnf(c, "[goals.GoalPlanSaveHandler] parse request failed, because %s", err.Error())
+		return nil, errs.NewIncompleteOrIncorrectSubmissionError(err)
+	}
+
+	uid := c.GetCurrentUid()
+	plan, err := a.goals.SaveGoalPlan(c, uid, planSaveReq.Content)
+
+	if err != nil {
+		log.Errorf(c, "[goals.GoalPlanSaveHandler] failed to save goal plan for user \"uid:%d\", because %s", uid, err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
+	log.Infof(c, "[goals.GoalPlanSaveHandler] user \"uid:%d\" has saved goal plan successfully", uid)
+
+	return plan.ToGoalPlanInfoResponse(), nil
+}

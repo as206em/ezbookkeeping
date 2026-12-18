@@ -52,6 +52,17 @@ export interface GoalModifyRequest {
     readonly targetDate: string;
 }
 
+export const GOAL_PLAN_MAX_LENGTH: number = 10000;
+
+export interface GoalPlanInfoResponse {
+    readonly content: string; // markdown
+    readonly updatedUnixTime: number; // 0 when the plan has never been saved
+}
+
+export interface GoalPlanSaveRequest {
+    readonly content: string;
+}
+
 export interface GoalDeleteRequest {
     readonly id: string;
 }

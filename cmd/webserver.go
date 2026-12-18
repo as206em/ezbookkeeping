@@ -468,6 +468,8 @@ func startWebServer(c *core.CliContext) error {
 			apiV1Route.POST("/goals/add.json", bindApi(api.Goals.GoalCreateHandler, config))
 			apiV1Route.POST("/goals/modify.json", bindApi(api.Goals.GoalModifyHandler, config))
 			apiV1Route.POST("/goals/delete.json", bindApi(api.Goals.GoalDeleteHandler, config))
+			apiV1Route.GET("/goals/plan/get.json", bindApi(api.Goals.GoalPlanGetHandler, config))
+			apiV1Route.POST("/goals/plan/save.json", bindApi(api.Goals.GoalPlanSaveHandler, config))
 
 			// Transaction Tag Groups
 			apiV1Route.GET("/transaction/tags/groups/list.json", bindApi(api.TransactionTagGroups.TagGroupListHandler, config))

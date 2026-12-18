@@ -54,7 +54,9 @@ import type {
     GoalInfoResponse,
     GoalCreateRequest,
     GoalModifyRequest,
-    GoalDeleteRequest
+    GoalDeleteRequest,
+    GoalPlanInfoResponse,
+    GoalPlanSaveRequest
 } from '@/models/goal.ts';
 import type {
     BankMessageAutomationSettingRequest,
@@ -486,6 +488,12 @@ export default {
     },
     deleteGoal: (req: GoalDeleteRequest): ApiResponsePromise<boolean> => {
         return axios.post<ApiResponse<boolean>>('v1/goals/delete.json', req);
+    },
+    getGoalPlan: (): ApiResponsePromise<GoalPlanInfoResponse> => {
+        return axios.get<ApiResponse<GoalPlanInfoResponse>>('v1/goals/plan/get.json');
+    },
+    saveGoalPlan: (req: GoalPlanSaveRequest): ApiResponsePromise<GoalPlanInfoResponse> => {
+        return axios.post<ApiResponse<GoalPlanInfoResponse>>('v1/goals/plan/save.json', req);
     },
     getBankMessageSettings: (): ApiResponsePromise<BankMessageAutomationSettingResponse> => {
         return axios.get<ApiResponse<BankMessageAutomationSettingResponse>>('v1/bank-messages/settings.json');
