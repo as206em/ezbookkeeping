@@ -73,6 +73,7 @@ func (a *GoalsApi) GoalCreateHandler(c *core.WebContext) (any, *errs.Error) {
 		Currency:     goalCreateReq.Currency,
 		StartDate:    startDate,
 		TargetDate:   targetDate,
+		Description:  goalCreateReq.Description,
 	}
 
 	err = a.goals.CreateGoal(c, goal)
@@ -121,6 +122,20 @@ func (a *GoalsApi) GoalModifyHandler(c *core.WebContext) (any, *errs.Error) {
 		Currency:     goalModifyReq.Currency,
 		StartDate:    startDate,
 		TargetDate:   targetDate,
+	}
+
+	// clients which do not know about descriptions must not erase them
+	if goalModifyReq.Description != nil {
+		goal.Description = *goalModifyReq.Description
+	} else {
+		oldGoal, err := a.goals.GetGoalByGoalId(c, uid, goalModifyReq.Id)
+
+		if err != nil {
+			log.Errorf(c, "[goals.GoalModifyHandler] failed to get goal \"id:%d\" for user \"uid:%d\", because %s", goalModifyReq.Id, uid, err.Error())
+			return nil, errs.Or(err, errs.ErrOperationFailed)
+		}
+
+		goal.Description = oldGoal.Description
 	}
 
 	err = a.goals.ModifyGoal(c, goal)

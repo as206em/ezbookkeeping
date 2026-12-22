@@ -1,5 +1,5 @@
 <template>
-    <v-dialog width="620" :persistent="submitting" v-model="showState">
+    <v-dialog width="620" scrollable :persistent="submitting || isModified" v-model="showState">
         <v-card class="pa-2 pa-sm-4">
             <template #title>
                 <div class="d-flex align-center">
@@ -101,6 +101,17 @@
                     </v-col>
                 </v-row>
 
+                <div class="d-flex flex-column flex-shrink-0 ga-2">
+                    <span class="text-body-medium font-weight-bold">Description (optional)</span>
+                    <markdown-editor class="goal-edit-description" show-toolbar
+                                     placeholder="Why this goal, and how will you reach it?"
+                                     :disabled="submitting"
+                                     :status-text="descriptionTooLong ? `Too long: ${descriptionLength} / ${GOAL_MAX_DESCRIPTION_LENGTH}` : ''"
+                                     :status-error="descriptionTooLong"
+                                     v-model="description"/>
+                    <span class="text-body-small text-medium-emphasis">The first lines show on the goal card.</span>
+                </div>
+
                 <div class="goal-edit-hint text-body-medium" :class="{ 'goal-edit-hint-error': !!problem }">
                     <v-icon size="18" class="flex-shrink-0 mt-px" :color="problem ? 'error' : 'primary'" :icon="problem ? mdiAlertCircleOutline : mdiInformationOutline"/>
                     <span>{{ problem || hint }}</span>
@@ -123,6 +134,7 @@
 
 <script setup lang="ts">
 import SnackBar from '@/components/desktop/SnackBar.vue';
+import MarkdownEditor from '@/components/common/MarkdownEditor.vue';
 
 import { ref, computed, useTemplateRef } from 'vue';
 
@@ -147,6 +159,7 @@ import {
     GoalType,
     GoalAssetMode,
     GOAL_MAX_NAME_LENGTH,
+    GOAL_MAX_DESCRIPTION_LENGTH,
     GOAL_MAX_TARGET_AMOUNT,
     GOAL_MIN_TARGET_AMOUNT
 } from '@/models/goal.ts';
@@ -223,6 +236,7 @@ const assetMode = ref<GoalAssetMode>(GoalAssetMode.TotalAssets);
 const targetAmount = ref<number>(0);
 const targetDate = ref<string>('');
 const startYearMonth = ref<number>(0);
+const description = ref<string>('');
 
 let resolveFunc: ((value: GoalEditResponse) => void) | null = null;
 let rejectFunc: ((reason?: unknown) => void) | null = null;
@@ -332,7 +346,8 @@ const draftGoal = computed<GoalInfoResponse>(() => ({
     currency: currency.value,
     startDate: startDate.value,
     targetDate: type.value === GoalType.MonthlySaving ? '' : targetDate.value,
-    displayOrder: editGoal.value?.displayOrder ?? 0
+    displayOrder: editGoal.value?.displayOrder ?? 0,
+    description: description.value
 }));
 
 const currentValue = computed<number>(() => {
@@ -351,8 +366,19 @@ const isComplete = computed<boolean>(() => {
     return type.value !== GoalType.AccountBalance || !!selectedAccount.value;
 });
 
+// the form as it was opened, to keep a click outside or Escape from discarding changes
+const openedForm = ref<string>('');
+const currentForm = computed<string>(() => JSON.stringify([type.value, name.value, accountId.value, assetMode.value,
+    targetAmount.value, targetDate.value, startYearMonth.value, description.value]));
+const isModified = computed<boolean>(() => currentForm.value !== openedForm.value);
+
+const descriptionLength = computed<number>(() => [...description.value].length);
+const descriptionTooLong = computed<boolean>(() => descriptionLength.value > GOAL_MAX_DESCRIPTION_LENGTH);
+
 const problem = computed<string>(() => {
-    if (targetAmount.value > GOAL_MAX_TARGET_AMOUNT) {
+    if (descriptionTooLong.value) {
+        return 'The description is too long.';
+    } else if (targetAmount.value > GOAL_MAX_TARGET_AMOUNT) {
         return 'The target amount is too large.';
     } else if (targetAmount.value < 0) {
         return 'The target amount must be more than zero.';
@@ -426,6 +452,7 @@ function getCurrentValue(goal: Pick<GoalInfoResponse, 'type' | 'accountId' | 'as
         startDate: '',
         targetDate: '',
         displayOrder: 0,
+        description: '',
         ...goal
     };
 
@@ -450,6 +477,7 @@ function open(options?: GoalEditOptions): Promise<GoalEditResponse> {
         assetMode.value = goal.assetMode;
         targetAmount.value = goal.targetAmount;
         targetDate.value = goal.targetDate;
+        description.value = goal.description;
         startYearMonth.value = start ? getGoalDateYearMonth(start) : currentYearMonth.value;
     } else {
         type.value = GoalType.AccountBalance;
@@ -458,9 +486,11 @@ function open(options?: GoalEditOptions): Promise<GoalEditResponse> {
         assetMode.value = GoalAssetMode.TotalAssets;
         targetAmount.value = 0;
         targetDate.value = '';
+        description.value = '';
         startYearMonth.value = currentYearMonth.value;
     }
 
+    openedForm.value = currentForm.value;
     showState.value = true;
 
     return new Promise((resolve, reject) => {
@@ -484,6 +514,7 @@ function save(): void {
     goal.currency = draft.currency;
     goal.startDate = draft.startDate;
     goal.targetDate = draft.targetDate;
+    goal.description = draft.description;
 
     // snapshot of the value when the goal is created or starts tracking another account / asset mode, the start of the pace line
     if (!editGoal.value || editGoal.value.accountId !== draft.accountId || editGoal.value.assetMode !== draft.assetMode) {
@@ -516,6 +547,25 @@ defineExpose({
 </script>
 
 <style>
+.goal-edit-description {
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--v-border-color), 0.24);
+}
+
+.goal-edit-description:focus-within {
+    border-color: rgb(var(--v-theme-primary));
+}
+
+.goal-edit-description .markdown-editor-content {
+    max-height: 240px;
+}
+
+.goal-edit-description .markdown-editor-tool-active {
+    color: rgb(var(--v-theme-primary));
+    background-color: rgba(var(--v-theme-primary), 0.12);
+}
+
 .goal-type-fieldset {
     border: 0;
     margin: 0;

@@ -48,6 +48,9 @@
                             {{ getGoalStatusName(view.progress.status, view.goal.type) }}
                         </span>
                     </div>
+                    <div class="goal-mobile-card-description" v-if="getGoalDescriptionPreview(view.goal.description)">
+                        {{ getGoalDescriptionPreview(view.goal.description) }}
+                    </div>
                     <div class="goal-mobile-card-amount-row">
                         <span class="goal-mobile-card-amount">{{ formatGoalAmount(view.progress.current, view.goal.currency) }}</span>
                         <span class="goal-mobile-card-of" v-if="view.goal.type === GoalType.MonthlySaving">
@@ -110,7 +113,7 @@ import { useI18nUIComponents } from '@/lib/ui/mobile.ts';
 import { useGoalsStore } from '@/stores/goal.ts';
 
 import { GoalType, GOAL_MAX_COUNT } from '@/models/goal.ts';
-import { GoalStatus, parseGoalDate } from '@/lib/goal.ts';
+import { GoalStatus, parseGoalDate, getGoalDescriptionPreview } from '@/lib/goal.ts';
 
 import {
     type GoalView,
@@ -266,11 +269,24 @@ reload(false).then(() => {
 </script>
 
 <style>
-.goal-mobile-plan-card .goal-plan-content {
+.goal-mobile-card-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    opacity: 0.75;
+}
+
+.goal-mobile-plan-card .markdown-editor-content {
     max-height: 50vh;
 }
 
-.goal-mobile-plan-card .goal-plan-tool-active {
+.goal-mobile-plan-card .markdown-editor-tool-active {
     color: var(--f7-theme-color);
 }
 

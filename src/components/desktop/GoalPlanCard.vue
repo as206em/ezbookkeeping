@@ -36,20 +36,20 @@ defineExpose({
     box-shadow: var(--ebk-shadow-sm);
 }
 
-.goal-plan .goal-plan-content {
+.goal-plan .markdown-editor-content {
     max-height: 60vh;
 }
 
-.goal-plan .goal-plan-tool-active {
+.goal-plan .markdown-editor-tool-active {
     color: rgb(var(--v-theme-primary));
     background-color: rgba(var(--v-theme-primary), 0.12);
 }
 
-.goal-plan .goal-plan-content .tiptap a {
+.goal-plan .markdown-editor-content .tiptap a {
     color: rgb(var(--v-theme-primary));
 }
 
-.goal-plan .goal-plan-content .tiptap ul[data-type="taskList"] input {
+.goal-plan .markdown-editor-content .tiptap ul[data-type="taskList"] input {
     accent-color: rgb(var(--v-theme-primary));
 }
 </style>

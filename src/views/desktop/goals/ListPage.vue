@@ -73,6 +73,11 @@
                                 </div>
                             </div>
 
+                            <p class="text-body-medium text-medium-emphasis goal-card-clamp goal-card-description"
+                               v-if="getGoalDescriptionPreview(item.goal.description)">
+                                {{ getGoalDescriptionPreview(item.goal.description) }}
+                            </p>
+
                             <template v-if="item.goal.type === GoalType.MonthlySaving && !item.dataReady">
                                 <v-skeleton-loader type="heading, text" v-if="loadingHistory"/>
                                 <div class="text-body-medium text-medium-emphasis" v-else>This month's saving could not be loaded.</div>
@@ -196,7 +201,8 @@ import { GoalType, GoalAssetMode, GOAL_MAX_COUNT } from '@/models/goal.ts';
 import {
     type GoalMonthValue,
     GoalStatus,
-    parseGoalDate
+    parseGoalDate,
+    getGoalDescriptionPreview
 } from '@/lib/goal.ts';
 import { getDaysInMonth, getNumericYearMonth } from '@/lib/category_budget.ts';
 
@@ -524,6 +530,10 @@ reloadGoals(false);
     line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
+}
+
+.goal-card-description {
+    flex: none;
 }
 
 .goal-card-icon {
