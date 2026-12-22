@@ -163,7 +163,7 @@ func (s *GoalService) ModifyGoal(c core.Context, goal *models.Goal) error {
 			return err
 		}
 
-		updatedRows, err := sess.ID(goal.GoalId).Cols("name", "account_id", "asset_mode", "start_amount", "target_amount", "currency", "start_date", "target_date", "updated_unix_time").Where("uid=? AND deleted=?", goal.Uid, false).Update(goal)
+		updatedRows, err := sess.ID(goal.GoalId).Cols("name", "account_id", "asset_mode", "start_amount", "target_amount", "currency", "start_date", "target_date", "description", "updated_unix_time").Where("uid=? AND deleted=?", goal.Uid, false).Update(goal)
 
 		if err != nil {
 			return err
@@ -326,6 +326,10 @@ func validateGoalFields(goal *models.Goal) error {
 
 	if !models.IsValidGoalAssetMode(goal.AssetMode) {
 		return errs.ErrGoalAssetModeInvalid
+	}
+
+	if !models.IsValidGoalDescription(goal.Description) {
+		return errs.ErrGoalDescriptionTooLong
 	}
 
 	if goal.TargetAmount < models.GoalMinTargetAmount || goal.TargetAmount > models.GoalMaxAmount {

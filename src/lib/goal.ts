@@ -588,3 +588,25 @@ export function computeGoalStatus(goal: GoalInfoResponse, currentValue: number, 
         status: getGoalDeadlineStatus(goal, currentValue, forecast, today)
     };
 }
+
+// Returns the plain text of a markdown goal description, for the short preview on goal cards
+export function getGoalDescriptionPreview(description: string): string {
+    return description
+        .split('\n')
+        .map(line => line
+            .replace(/^\s*(>\s*)*/, '') // quote
+            .replace(/^(#{1,6}|[-*+]|\d+\.)\s+/, '') // heading or list marker
+            .replace(/^\[[ xX]\]\s+/, '') // checkbox
+            .replace(/^([-*_]\s*){3,}$/, '')) // horizontal rule
+        .join(' ')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/(\*\*|~~|\+\+)(.+?)\1/g, '$2')
+        .replace(/(?<![\\\w])([*_`])(.+?)(?<!\\)\1(?!\w)/g, '$2')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+}

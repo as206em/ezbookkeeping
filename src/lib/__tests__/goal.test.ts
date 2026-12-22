@@ -29,7 +29,8 @@ import {
     isForecastOnTime,
     parseGoalDate,
     formatGoalDate,
-    rateRange
+    rateRange,
+    getGoalDescriptionPreview
 } from '@/lib/goal.ts';
 
 const TODAY = { year: 2026, month: 12, day: 18 };
@@ -109,6 +110,7 @@ function goal(extra: Partial<GoalInfoResponse>): GoalInfoResponse {
         assetMode: GoalAssetMode.TotalAssets,
         targetAmount: 1000000,
         startAmount: 0,
+        description: '',
         currency: 'USD',
         startDate: '2026-01-01',
         targetDate: '',
@@ -151,6 +153,7 @@ describe('Goal model', () => {
             assetMode: GoalAssetMode.TotalAssets,
             targetAmount: 100000,
             startAmount: 0,
+            description: '',
             currency: 'USD',
             startDate: '2026-12-01',
             targetDate: ''
@@ -167,7 +170,8 @@ describe('Goal model', () => {
             startAmount: 500,
             currency: 'USD',
             startDate: '2026-01-01',
-            targetDate: '2027-06-30'
+            targetDate: '2027-06-30',
+            description: ''
         });
         expect(existing.clone()).toEqual(existing);
     });
@@ -475,5 +479,21 @@ describe('computeGoalStatus', () => {
         expect(computeGoalStatus(savingGoal, 5000, series([5000]), TODAY).status).toBe(GoalStatus.OnTrack);
         expect(computeGoalStatus(savingGoal, 0, [], TODAY).history).toEqual([]);
         expect(computeGoalStatus(savingGoal, 0, series([1, 2, 3, 4, 5, 6, 7, 8, 9]), TODAY).history).toHaveLength(6);
+    });
+});
+
+describe('getGoalDescriptionPreview', () => {
+    test('returns the plain text of a markdown description', () => {
+        expect(getGoalDescriptionPreview('## Why\n\n- [x] **Save** *first*, see [plan](https://a.b)\n> ~~no~~ `code`'))
+            .toBe('Why Save first, see plan no code');
+    });
+
+    test('keeps characters which are not markdown', () => {
+        expect(getGoalDescriptionPreview('2 * 3 = 6, snake_case_name, a \\* star &amp; more\n\n&nbsp;'))
+            .toBe('2 * 3 = 6, snake_case_name, a * star & more');
+    });
+
+    test('is empty without a description', () => {
+        expect(getGoalDescriptionPreview('')).toBe('');
     });
 });

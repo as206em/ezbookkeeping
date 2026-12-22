@@ -10,6 +10,7 @@ export enum GoalAssetMode {
 }
 
 export const GOAL_MAX_NAME_LENGTH: number = 64;
+export const GOAL_MAX_DESCRIPTION_LENGTH: number = 10000;
 export const GOAL_MAX_COUNT: number = 100;
 export const GOAL_MIN_TARGET_AMOUNT: number = 1;
 export const GOAL_MAX_TARGET_AMOUNT: number = 99999999999;
@@ -26,6 +27,7 @@ export interface GoalInfoResponse {
     readonly startDate: string; // e.g. 2026-10-01
     readonly targetDate: string; // e.g. 2027-06-30, empty when there is no target date
     readonly displayOrder: number;
+    readonly description: string; // markdown, empty when there is none
 }
 
 export interface GoalCreateRequest {
@@ -38,6 +40,7 @@ export interface GoalCreateRequest {
     readonly currency: string;
     readonly startDate: string;
     readonly targetDate: string;
+    readonly description: string;
 }
 
 export interface GoalModifyRequest {
@@ -50,6 +53,7 @@ export interface GoalModifyRequest {
     readonly currency: string;
     readonly startDate: string;
     readonly targetDate: string;
+    readonly description: string;
 }
 
 export const GOAL_PLAN_MAX_LENGTH: number = 10000;
@@ -79,8 +83,9 @@ export class Goal implements GoalInfoResponse {
     public startDate: string;
     public targetDate: string;
     public displayOrder: number;
+    public description: string;
 
-    private constructor(id: string, type: GoalType, name: string, accountId: string, assetMode: GoalAssetMode, targetAmount: number, startAmount: number, currency: string, startDate: string, targetDate: string, displayOrder: number) {
+    private constructor(id: string, type: GoalType, name: string, accountId: string, assetMode: GoalAssetMode, targetAmount: number, startAmount: number, currency: string, startDate: string, targetDate: string, displayOrder: number, description: string) {
         this.id = id;
         this.type = type;
         this.name = name;
@@ -92,6 +97,7 @@ export class Goal implements GoalInfoResponse {
         this.startDate = startDate;
         this.targetDate = targetDate;
         this.displayOrder = displayOrder;
+        this.description = description;
     }
 
     public get hasTargetDate(): boolean {
@@ -110,10 +116,11 @@ export class Goal implements GoalInfoResponse {
         this.startDate = other.startDate;
         this.targetDate = other.targetDate;
         this.displayOrder = other.displayOrder;
+        this.description = other.description;
     }
 
     public clone(): Goal {
-        return new Goal(this.id, this.type, this.name, this.accountId, this.assetMode, this.targetAmount, this.startAmount, this.currency, this.startDate, this.targetDate, this.displayOrder);
+        return new Goal(this.id, this.type, this.name, this.accountId, this.assetMode, this.targetAmount, this.startAmount, this.currency, this.startDate, this.targetDate, this.displayOrder, this.description);
     }
 
     public toCreateRequest(): GoalCreateRequest {
@@ -126,7 +133,8 @@ export class Goal implements GoalInfoResponse {
             startAmount: this.startAmount,
             currency: this.currency,
             startDate: this.startDate,
-            targetDate: this.type === GoalType.MonthlySaving ? '' : this.targetDate
+            targetDate: this.type === GoalType.MonthlySaving ? '' : this.targetDate,
+            description: this.description
         };
     }
 
@@ -140,7 +148,8 @@ export class Goal implements GoalInfoResponse {
             startAmount: this.startAmount,
             currency: this.currency,
             startDate: this.startDate,
-            targetDate: this.type === GoalType.MonthlySaving ? '' : this.targetDate
+            targetDate: this.type === GoalType.MonthlySaving ? '' : this.targetDate,
+            description: this.description
         };
     }
 
@@ -156,7 +165,8 @@ export class Goal implements GoalInfoResponse {
             response.currency,
             response.startDate,
             response.targetDate || '',
-            response.displayOrder
+            response.displayOrder,
+            response.description || ''
         );
     }
 
@@ -186,7 +196,8 @@ export class Goal implements GoalInfoResponse {
             currency,
             startDate,
             '', // targetDate
-            0 // displayOrder
+            0, // displayOrder
+            '' // description
         );
     }
 }

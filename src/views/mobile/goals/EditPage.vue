@@ -79,6 +79,16 @@
             </f7-list-input>
         </f7-list>
 
+        <f7-block-title>Description (optional)</f7-block-title>
+        <f7-card class="goal-mobile-description-card" :class="{ disabled: loading || saving }">
+            <markdown-editor placeholder="Why this goal, and how will you reach it?"
+                             :status-text="descriptionTooLong ? 'Too long' : ''"
+                             :status-error="descriptionTooLong"
+                             :show-toolbar="descriptionTooLong"
+                             v-model="goal.description"/>
+        </f7-card>
+        <f7-block class="goal-mobile-description-note">The first lines show on the goal card.</f7-block>
+
         <f7-block class="goal-mobile-edit-hint" v-if="hint">
             <f7-icon f7="info_circle" size="18px"></f7-icon>
             <span>{{ hint }}</span>
@@ -91,6 +101,8 @@
 </template>
 
 <script setup lang="ts">
+import MarkdownEditor from '@/components/common/MarkdownEditor.vue';
+
 import { ref, computed, watch } from 'vue';
 import type { Router } from 'framework7/types';
 
@@ -110,6 +122,7 @@ import {
     GoalType,
     GoalAssetMode,
     GOAL_MAX_NAME_LENGTH,
+    GOAL_MAX_DESCRIPTION_LENGTH,
     GOAL_MAX_TARGET_AMOUNT,
     GOAL_MIN_TARGET_AMOUNT
 } from '@/models/goal.ts';
@@ -152,6 +165,7 @@ const showAccountSheet = ref<boolean>(false);
 const showAmountSheet = ref<boolean>(false);
 const showTargetDateSheet = ref<boolean>(false);
 
+const descriptionTooLong = computed<boolean>(() => [...goal.value.description].length > GOAL_MAX_DESCRIPTION_LENGTH);
 const allVisibleAccounts = computed<Account[]>(() => accountsStore.allVisiblePlainAccounts);
 const allVisibleCategorizedAccounts = computed<CategorizedAccountWithDisplayBalance[]>(() => getCategorizedAccountsWithDisplayBalance(
     allVisibleAccounts.value,
@@ -329,6 +343,10 @@ function getProblemMessage(): string {
         return 'Please enter a target amount greater than zero';
     }
 
+    if (descriptionTooLong.value) {
+        return 'The description is too long';
+    }
+
     const startDate = parseGoalDate(currentGoal.startDate);
     const targetDate = parseGoalDate(currentGoal.targetDate);
 
@@ -425,6 +443,20 @@ load();
 </script>
 
 <style>
+.goal-mobile-description-card .markdown-editor-content .tiptap {
+    min-height: 100px;
+}
+
+.goal-mobile-description-card .markdown-editor-tool-active {
+    color: var(--f7-theme-color);
+}
+
+.goal-mobile-description-note {
+    margin-block: 8px 0;
+    font-size: 13px;
+    opacity: 0.6;
+}
+
 .goal-mobile-edit-hint {
     display: flex;
     gap: 8px;

@@ -73,6 +73,7 @@ func (a *GoalsApi) GoalCreateHandler(c *core.WebContext) (any, *errs.Error) {
 		Currency:     goalCreateReq.Currency,
 		StartDate:    startDate,
 		TargetDate:   targetDate,
+		Description:  goalCreateReq.Description,
 	}
 
 	err = a.goals.CreateGoal(c, goal)
@@ -121,6 +122,7 @@ func (a *GoalsApi) GoalModifyHandler(c *core.WebContext) (any, *errs.Error) {
 		Currency:     goalModifyReq.Currency,
 		StartDate:    startDate,
 		TargetDate:   targetDate,
+		Description:  goalModifyReq.Description,
 	}
 
 	err = a.goals.ModifyGoal(c, goal)

@@ -339,3 +339,26 @@ func TestSaveAndGetGoalPlan(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "other user", plan.Content)
 }
+
+func TestGoalDescription(t *testing.T) {
+	c := initializeGoalServiceTest(t)
+
+	goal := newSavingGoal(1)
+	goal.Description = "## Why\n\n- save"
+	require.NoError(t, Goals.CreateGoal(c, goal))
+
+	saved, err := Goals.GetGoalByGoalId(c, 1, goal.GoalId)
+	require.NoError(t, err)
+	assert.Equal(t, "## Why\n\n- save", saved.Description)
+
+	// clearing the description is saved too
+	saved.Description = ""
+	require.NoError(t, Goals.ModifyGoal(c, saved))
+
+	saved, err = Goals.GetGoalByGoalId(c, 1, goal.GoalId)
+	require.NoError(t, err)
+	assert.Equal(t, "", saved.Description)
+
+	saved.Description = strings.Repeat("é", models.GoalDescriptionMaxLength+1)
+	assert.Equal(t, errs.ErrGoalDescriptionTooLong, Goals.ModifyGoal(c, saved))
+}

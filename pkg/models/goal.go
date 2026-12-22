@@ -3,6 +3,7 @@ package models
 import (
 	"fmt"
 	"time"
+	"unicode/utf8"
 )
 
 // GoalType represents the type of a goal
@@ -33,6 +34,9 @@ const GoalMinTargetAmount int64 = 1
 // GoalMaxAmount is the largest allowed goal target amount and absolute start amount (in cents)
 const GoalMaxAmount int64 = 99999999999
 
+// GoalDescriptionMaxLength is the largest number of characters of a goal description
+const GoalDescriptionMaxLength = 10000
+
 // Goal represents a saving goal stored in database
 type Goal struct {
 	GoalId          int64         `xorm:"PK"`
@@ -48,6 +52,7 @@ type Goal struct {
 	StartDate       int32         `xorm:"NOT NULL"`
 	TargetDate      int32         `xorm:"NOT NULL"`
 	DisplayOrder    int32         `xorm:"INDEX(IDX_goal_uid_deleted_order) NOT NULL"`
+	Description     string        `xorm:"TEXT"`
 	CreatedUnixTime int64
 	UpdatedUnixTime int64
 	DeletedUnixTime int64
@@ -64,6 +69,7 @@ type GoalCreateRequest struct {
 	Currency     string        `json:"currency" binding:"required,len=3,validCurrency"`
 	StartDate    string        `json:"startDate" binding:"required"`
 	TargetDate   string        `json:"targetDate"`
+	Description  string        `json:"description"`
 }
 
 // GoalModifyRequest represents all parameters of goal modification request (type cannot be changed, start amount is only used when the account or asset mode changes)
@@ -77,6 +83,7 @@ type GoalModifyRequest struct {
 	Currency     string        `json:"currency" binding:"required,len=3,validCurrency"`
 	StartDate    string        `json:"startDate" binding:"required"`
 	TargetDate   string        `json:"targetDate"`
+	Description  string        `json:"description"`
 }
 
 // GoalDeleteRequest represents all parameters of goal deleting request
@@ -97,6 +104,7 @@ type GoalInfoResponse struct {
 	StartDate    string        `json:"startDate"`
 	TargetDate   string        `json:"targetDate"`
 	DisplayOrder int32         `json:"displayOrder"`
+	Description  string        `json:"description"`
 }
 
 // ToGoalInfoResponse returns a view-object according to database model
@@ -113,6 +121,7 @@ func (g *Goal) ToGoalInfoResponse() *GoalInfoResponse {
 		StartDate:    FormatNumericGoalDate(g.StartDate),
 		TargetDate:   FormatNumericGoalDate(g.TargetDate),
 		DisplayOrder: g.DisplayOrder,
+		Description:  g.Description,
 	}
 }
 
@@ -124,6 +133,11 @@ func IsValidGoalType(goalType GoalType) bool {
 // IsValidGoalAssetMode returns whether the goal asset mode is supported
 func IsValidGoalAssetMode(assetMode GoalAssetMode) bool {
 	return assetMode == GOAL_ASSET_MODE_TOTAL_ASSETS || assetMode == GOAL_ASSET_MODE_NET_WORTH
+}
+
+// IsValidGoalDescription returns whether the goal description is within the length limit
+func IsValidGoalDescription(description string) bool {
+	return utf8.ValidString(description) && utf8.RuneCountInString(description) <= GoalDescriptionMaxLength
 }
 
 // ParseGoalDate returns the numeric date (e.g. 20261218) of a textual date (e.g. 2026-12-18), or 0 for an empty text
