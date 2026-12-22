@@ -157,7 +157,7 @@ function reload(force: boolean): void {
         setContent(content);
         loading.value = false;
     }).catch(error => {
-        loading.value = false;
+        // loading stays true after a failed first load, so the empty editor cannot be saved over the stored plan
         emit('error', error);
     });
 }

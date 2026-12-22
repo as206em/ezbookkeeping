@@ -1,5 +1,5 @@
 <template>
-    <v-dialog width="620" scrollable :persistent="submitting" v-model="showState">
+    <v-dialog width="620" scrollable :persistent="submitting || isModified" v-model="showState">
         <v-card class="pa-2 pa-sm-4">
             <template #title>
                 <div class="d-flex align-center">
@@ -366,6 +366,12 @@ const isComplete = computed<boolean>(() => {
     return type.value !== GoalType.AccountBalance || !!selectedAccount.value;
 });
 
+// the form as it was opened, to keep a click outside or Escape from discarding changes
+const openedForm = ref<string>('');
+const currentForm = computed<string>(() => JSON.stringify([type.value, name.value, accountId.value, assetMode.value,
+    targetAmount.value, targetDate.value, startYearMonth.value, description.value]));
+const isModified = computed<boolean>(() => currentForm.value !== openedForm.value);
+
 const descriptionLength = computed<number>(() => [...description.value].length);
 const descriptionTooLong = computed<boolean>(() => descriptionLength.value > GOAL_MAX_DESCRIPTION_LENGTH);
 
@@ -484,6 +490,7 @@ function open(options?: GoalEditOptions): Promise<GoalEditResponse> {
         startYearMonth.value = currentYearMonth.value;
     }
 
+    openedForm.value = currentForm.value;
     showState.value = true;
 
     return new Promise((resolve, reject) => {

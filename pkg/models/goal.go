@@ -83,7 +83,7 @@ type GoalModifyRequest struct {
 	Currency     string        `json:"currency" binding:"required,len=3,validCurrency"`
 	StartDate    string        `json:"startDate" binding:"required"`
 	TargetDate   string        `json:"targetDate"`
-	Description  string        `json:"description"`
+	Description  *string       `json:"description"` // the description is kept when omitted
 }
 
 // GoalDeleteRequest represents all parameters of goal deleting request

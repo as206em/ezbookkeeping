@@ -599,7 +599,7 @@ export function getGoalDescriptionPreview(description: string): string {
             .replace(/^\[[ xX]\]\s+/, '') // checkbox
             .replace(/^([-*_]\s*){3,}$/, '')) // horizontal rule
         .join(' ')
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1')
         .replace(/(\*\*|~~|\+\+)(.+?)\1/g, '$2')
         .replace(/(?<![\\\w])([*_`])(.+?)(?<!\\)\1(?!\w)/g, '$2')
         .replace(/&nbsp;/g, ' ')

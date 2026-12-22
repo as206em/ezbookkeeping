@@ -493,6 +493,10 @@ describe('getGoalDescriptionPreview', () => {
             .toBe('2 * 3 = 6, snake_case_name, a * star & more');
     });
 
+    test('removes links whose address contains parentheses', () => {
+        expect(getGoalDescriptionPreview('[a](http://x/y_(z)) b')).toBe('a b');
+    });
+
     test('is empty without a description', () => {
         expect(getGoalDescriptionPreview('')).toBe('');
     });
