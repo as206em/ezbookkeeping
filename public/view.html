@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f1ec">
+<title>Expenses</title>
+<link rel="manifest" href="view.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="touchicon.png">
+<link rel="stylesheet" href="view.css">
+</head>
+<body>
+<main>
+<p id="status" role="status">Loading…</p>
+<div id="content" hidden>
+<header>
+<div class="row"><h1 id="title"></h1><span class="badge">View only</span></div>
+<div id="total"></div>
+<div id="previous" class="muted"></div>
+<div id="budget" hidden>
+<div class="bar"><div id="budget-fill"></div></div>
+<strong id="budget-text"></strong>
+<div id="unbudgeted" class="muted small"></div>
+</div>
+<div id="incomplete" class="over small" hidden>Some amounts are missing because there is no exchange rate.</div>
+</header>
+<ul id="categories"></ul>
+</div>
+</main>
+<script src="view.js"></script>
+</body>
+</html>

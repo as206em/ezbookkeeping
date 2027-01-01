@@ -1,6 +1,7 @@
 package middlewares
 
 import (
+	"strings"
 	"time"
 
 	"github.com/mayswind/ezbookkeeping/pkg/core"
@@ -13,6 +14,11 @@ func RequestLog(c *core.WebContext) {
 	start := time.Now()
 	path := c.Request.URL.Path
 	query := c.Request.URL.RawQuery
+
+	// the query string of the expense view may carry its key, which must not be logged
+	if strings.Contains(path, "/expense-view/") {
+		query = ""
+	}
 
 	c.Next()
 

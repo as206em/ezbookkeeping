@@ -1,0 +1,14 @@
+{
+    "name": "Expenses",
+    "short_name": "Expenses",
+    "id": "./view",
+    "start_url": "./view",
+    "scope": "./view",
+    "display": "standalone",
+    "theme_color": "#f6f1ec",
+    "background_color": "#f6f1ec",
+    "icons": [
+        { "src": "img/ezbookkeeping-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "img/ezbookkeeping-512.png", "sizes": "512x512", "type": "image/png" }
+    ]
+}

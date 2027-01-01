@@ -145,6 +145,10 @@ func startWebServer(c *core.CliContext) error {
 	router.StaticFile("touchicon.png", filepath.Join(config.StaticRootPath, "touchicon.png"))
 	router.StaticFile("manifest.json", filepath.Join(config.StaticRootPath, "manifest.json"))
 	router.StaticFile("sw.js", filepath.Join(config.StaticRootPath, "sw.js"))
+	router.StaticFile("/view", filepath.Join(config.StaticRootPath, "view.html"))
+	router.StaticFile("/view.js", filepath.Join(config.StaticRootPath, "view.js"))
+	router.StaticFile("/view.css", filepath.Join(config.StaticRootPath, "view.css"))
+	router.StaticFile("/view.webmanifest", filepath.Join(config.StaticRootPath, "view.webmanifest"))
 	router.GET("/server_settings.js", bindCachedJs(api.ServerSettings.ServerSettingsJavascriptHandler, config, serverSettingsCacheStore))
 
 	for i := 0; i < len(workboxFileNames); i++ {
@@ -338,6 +342,14 @@ func startWebServer(c *core.CliContext) error {
 			bankMessageRoute.Use(bindMiddleware(middlewares.BankMessageAPIKeyAuthorization(config), config))
 			{
 				bankMessageRoute.POST("/transactions.json", bindApi(api.BankMessages.IngestHandler, config))
+			}
+		}
+
+		if config.ExpenseViewAPIKey != "" && config.ExpenseViewUsername != "" {
+			expenseViewRoute := apiRoute.Group("/v1/expense-view")
+			expenseViewRoute.Use(bindMiddleware(middlewares.ExpenseViewKeyAuthorization(config), config))
+			{
+				expenseViewRoute.GET("/summary.json", bindApi(api.ExpenseView.SummaryHandler, config))
 			}
 		}
 

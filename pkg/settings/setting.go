@@ -372,6 +372,10 @@ type Config struct {
 	// Bank Message Automation
 	BankMessageAPIKey string
 
+	// Expense view
+	ExpenseViewAPIKey   string
+	ExpenseViewUsername string
+
 	// Uuid
 	UuidGeneratorType string
 	UuidServerId      uint8
@@ -567,6 +571,12 @@ func LoadConfiguration(configFilePath string) (*Config, error) {
 		return nil, err
 	}
 
+	err = loadExpenseViewConfiguration(config, cfgFile, "expense_view")
+
+	if err != nil {
+		return nil, err
+	}
+
 	err = loadUuidConfiguration(config, cfgFile, "uuid")
 
 	if err != nil {
@@ -638,6 +648,17 @@ func LoadConfiguration(configFilePath string) (*Config, error) {
 
 func loadBankMessageConfiguration(config *Config, configFile *ini.File, sectionName string) error {
 	config.BankMessageAPIKey = getConfigItemStringValue(configFile, sectionName, "api_key")
+	return nil
+}
+
+func loadExpenseViewConfiguration(config *Config, configFile *ini.File, sectionName string) error {
+	config.ExpenseViewAPIKey = strings.TrimSpace(getConfigItemStringValue(configFile, sectionName, "api_key"))
+	config.ExpenseViewUsername = strings.TrimSpace(getConfigItemStringValue(configFile, sectionName, "username"))
+
+	if config.ExpenseViewAPIKey != "" && len(config.ExpenseViewAPIKey) < 32 {
+		return errs.ErrInvalidExpenseViewAPIKey
+	}
+
 	return nil
 }
 
