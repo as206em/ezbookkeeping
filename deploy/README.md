@@ -27,14 +27,15 @@ Before the first deployment:
    that can pull `ghcr.io/as206em/ezbookkeeping`.
 6. Point the DNS record for `fi.asem-mkl.com` at the Traefik host.
 
-### Read-only expense page (optional)
+### Read-only expense page
 
-To share the current month's totals and budgets without a login, set these
-environment variables on the Portainer stack and redeploy:
+The stack shares the current month's totals and budgets without a login. Before
+deploying, create these external Docker secrets:
 
-- `EXPENSE_VIEW_API_KEY`: a random secret of at least 32 characters, for example
-  from `openssl rand -hex 32`. Change it to revoke access.
-- `EXPENSE_VIEW_USERNAME`: the account whose expenses are shown.
+- `ezbookkeeping_expense_view_api_key`: a random value of at least 32
+  characters, for example from `openssl rand -hex 32`. Replace it to revoke
+  access.
+- `ezbookkeeping_expense_view_username`: the account whose expenses are shown.
 
 Send `https://fi.asem-mkl.com/view#<key>`. On Android, open it in Chrome, then
 choose **⋮ > Add to Home screen**. Months follow the Dubai timezone.
@@ -47,8 +48,7 @@ $wg("https://fi.asem-mkl.com/api/v1/expense-view/summary.json?key=<key>", json, 
 ```
 
 A key in a URL can be recorded by proxy access logs (the application's own
-request log omits it). Change the key if a log or the widget is shared. Leave either
-variable empty to keep the page's API disabled.
+request log omits it). Change the key if a log or the widget is shared.
 
 PostgreSQL data and uploaded files are kept in named volumes. Application logs
 are written only to stdout/stderr for collection by Docker, Portainer, or the

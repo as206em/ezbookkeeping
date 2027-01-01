@@ -21,6 +21,10 @@ secrets:
     external: true
   ezbookkeeping_bank_sms_api_key:
     external: true
+  ezbookkeeping_expense_view_api_key:
+    external: true
+  ezbookkeeping_expense_view_username:
+    external: true
 
 services:
   postgres:
@@ -50,8 +54,8 @@ services:
     image: ghcr.io/as206em/ezbookkeeping:sha-b703b3aed93346da658e4c29b3efe60d1483fde7
     environment:
       EBK_EXCHANGE_RATES_DATA_SOURCE: central_bank_of_uzbekistan
-      EBK_EXPENSE_VIEW_API_KEY: ${EXPENSE_VIEW_API_KEY:-}
-      EBK_EXPENSE_VIEW_USERNAME: ${EXPENSE_VIEW_USERNAME:-}
+      EBKCFP_EXPENSE_VIEW_API_KEY: /run/secrets/ezbookkeeping_expense_view_api_key
+      EBKCFP_EXPENSE_VIEW_USERNAME: /run/secrets/ezbookkeeping_expense_view_username
     entrypoint:
       - /bin/sh
       - -ec
@@ -92,6 +96,8 @@ services:
       - ezbookkeeping_secret_key
       - ezbookkeeping_openai_api_key
       - ezbookkeeping_bank_sms_api_key
+      - ezbookkeeping_expense_view_api_key
+      - ezbookkeeping_expense_view_username
     volumes:
       - ezbookkeeping_storage:/ezbookkeeping/storage
     networks:
