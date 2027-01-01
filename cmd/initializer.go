@@ -198,6 +198,10 @@ func getConfigWithoutSensitiveData(config *settings.Config) *settings.Config {
 		clonedConfig.BankMessageAPIKey = "****"
 	}
 
+	if clonedConfig.ExpenseViewAPIKey != "" {
+		clonedConfig.ExpenseViewAPIKey = "****"
+	}
+
 	if clonedConfig.OAuth2ClientSecret != "" {
 		clonedConfig.OAuth2ClientSecret = "****"
 	}

@@ -172,6 +172,7 @@ export default defineConfig(() => {
                         'mobile.html',
                         'desktop.html',
                         'robots.txt',
+                        'view.*',
                         'img/desktop/*',
                         'fonts/*.eot',
                         'fonts/*.ttf',

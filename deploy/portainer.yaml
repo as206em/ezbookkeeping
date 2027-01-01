@@ -50,6 +50,8 @@ services:
     image: ghcr.io/as206em/ezbookkeeping:sha-b703b3aed93346da658e4c29b3efe60d1483fde7
     environment:
       EBK_EXCHANGE_RATES_DATA_SOURCE: central_bank_of_uzbekistan
+      EBK_EXPENSE_VIEW_API_KEY: ${EXPENSE_VIEW_API_KEY:-}
+      EBK_EXPENSE_VIEW_USERNAME: ${EXPENSE_VIEW_USERNAME:-}
     entrypoint:
       - /bin/sh
       - -ec
