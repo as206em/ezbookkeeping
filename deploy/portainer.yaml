@@ -51,7 +51,7 @@ services:
         condition: on-failure
 
   ezbookkeeping:
-    image: ghcr.io/as206em/ezbookkeeping:sha-b703b3aed93346da658e4c29b3efe60d1483fde7
+    image: ghcr.io/as206em/ezbookkeeping:sha-738eeaf083b833ff4702cff83de05e467c5c97b2
     environment:
       EBK_EXCHANGE_RATES_DATA_SOURCE: central_bank_of_uzbekistan
       EBKCFP_EXPENSE_VIEW_API_KEY: /run/secrets/ezbookkeeping_expense_view_api_key
